@@ -1,0 +1,20 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "TaskFlow: ejecutar en Motorola",
+      "type": "shell",
+      "command": "flutter run",
+      "options": {"cwd":"${workspaceFolder}"},
+      "problemMatcher": []
+    },
+    {
+      "label": "TaskFlow: SQLite del móvil en vivo",
+      "type": "shell",
+      "command": "python3 scripts/watch_sqlite.py",
+      "options": {"cwd":"${workspaceFolder}"},
+      "problemMatcher": [],
+      "isBackground": true
+    }
+  ]
+}
