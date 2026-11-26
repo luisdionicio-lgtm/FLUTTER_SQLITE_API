@@ -1,0 +1,10 @@
+<resources>
+  <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
+    <item name="android:windowSplashScreenBackground">#050B12</item>
+    <item name="android:windowSplashScreenAnimatedIcon">@drawable/taskflow_foreground</item>
+    <item name="android:windowLightStatusBar">false</item>
+    <item name="android:statusBarColor">#050B12</item>
+    <item name="android:navigationBarColor">#050B12</item>
+    <item name="android:windowBackground">#050B12</item>
+  </style>
+</resources>
