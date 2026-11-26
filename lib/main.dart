@@ -1,218 +1,119 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
-import 'note.dart';
-import 'note_database.dart';
-import 'note_details_view.dart';
+import 'core/constants/app_colors.dart';
+import 'core/theme/app_theme.dart';
+import 'providers/task_provider.dart';
+import 'screens/main_screen.dart';
+import 'services/api_service.dart';
+import 'widgets/mountain_scene.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const MyApp());
+  await initializeDateFormatting('es');
+  runApp(const TaskFlowApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class TaskFlowApp extends StatefulWidget {
+  const TaskFlowApp({super.key, this.provider, this.api});
+  final TaskProvider? provider;
+  final ApiService? api;
   @override
-  Widget build(BuildContext context) => MaterialApp(
-    title: 'Mis notas',
-    debugShowCheckedModeBanner: false,
-    theme: ThemeData(
-      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff516346)),
-      scaffoldBackgroundColor: const Color(0xfff7f8f2),
-      useMaterial3: true,
-      inputDecorationTheme: const InputDecorationTheme(
-        border: OutlineInputBorder(),
-      ),
-    ),
-    home: const NotesView(),
-  );
+  State<TaskFlowApp> createState() => _TaskFlowAppState();
 }
 
-class NotesView extends StatefulWidget {
-  const NotesView({super.key});
-  @override
-  State<NotesView> createState() => _NotesViewState();
-}
-
-class _NotesViewState extends State<NotesView> {
-  List<NoteModel> _notes = [];
-  bool _loading = true;
-  bool _favorites = false;
-  String _query = '';
-  String? _error;
-
+class _TaskFlowAppState extends State<TaskFlowApp> {
+  late final TaskProvider _provider;
+  late final ApiService _api;
+  bool _ready = false;
   @override
   void initState() {
     super.initState();
-    _refresh();
+    _provider = widget.provider ?? TaskProvider();
+    _api = widget.api ?? ApiService();
+    _start();
   }
 
-  Future<void> _refresh() async {
-    try {
-      final notes = await NoteDatabase.instance.readAll();
-      if (mounted) {
-        setState(() {
-          _notes = notes;
-          _loading = false;
-          _error = null;
-        });
-      }
-    } catch (_) {
-      if (mounted) {
-        setState(() {
-          _loading = false;
-          _error = 'No se pudieron cargar tus notas.';
-        });
-      }
-    }
-  }
-
-  Future<void> _edit([NoteModel? note]) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => NoteDetailsView(note: note)),
-    );
-    if (mounted) await _refresh();
+  Future<void> _start() async {
+    await initializeDateFormatting('es');
+    await Future.wait([
+      _provider.load(),
+      Future<void>.delayed(const Duration(milliseconds: 900)),
+    ]);
+    if (mounted) setState(() => _ready = true);
   }
 
   @override
-  Widget build(BuildContext context) {
-    final visible = _notes
-        .where(
-          (n) =>
-              (!_favorites || n.isFavorite) &&
-              '${n.title} ${n.content}'.toLowerCase().contains(
-                _query.toLowerCase(),
+  void dispose() {
+    if (widget.provider == null) _provider.dispose();
+    if (widget.api == null) _api.close();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    title: 'TaskFlow Pro',
+    debugShowCheckedModeBanner: false,
+    theme: AppTheme.dark,
+    locale: const Locale('es'),
+    supportedLocales: const [Locale('es'), Locale('en')],
+    localizationsDelegates: GlobalMaterialLocalizations.delegates,
+    home: AnimatedSwitcher(
+      duration: const Duration(milliseconds: 300),
+      child: !_ready
+          ? const _Splash()
+          : MainScreen(provider: _provider, api: _api),
+    ),
+  );
+}
+
+class _Splash extends StatelessWidget {
+  const _Splash();
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: Stack(
+      children: [
+        const Positioned(
+          left: 0,
+          right: 0,
+          bottom: 80,
+          child: MountainScene(height: 260),
+        ),
+        Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Image.asset(
+                'assets/branding/taskflow_icon.png',
+                width: 156,
+                height: 156,
               ),
-        )
-        .toList();
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Mis notas'),
-        centerTitle: false,
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _edit(),
-        icon: const Icon(Icons.add),
-        label: const Text('Nueva nota'),
-      ),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1000),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: 16),
-                  Text(
-                    'Un espacio para tus ideas',
-                    style: Theme.of(context).textTheme.headlineMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    '${_notes.length} notas · Guardadas en este dispositivo',
-                  ),
-                  const SizedBox(height: 24),
-                  TextField(
-                    onChanged: (value) => setState(() => _query = value),
-                    decoration: const InputDecoration(
-                      hintText: 'Buscar en tus notas',
-                      prefixIcon: Icon(Icons.search),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      ChoiceChip(
-                        label: const Text('Todas'),
-                        selected: !_favorites,
-                        onSelected: (_) => setState(() => _favorites = false),
-                      ),
-                      ChoiceChip(
-                        label: const Text('Favoritas'),
-                        selected: _favorites,
-                        onSelected: (_) => setState(() => _favorites = true),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Expanded(
-                    child: _loading
-                        ? const Center(child: CircularProgressIndicator())
-                        : _error != null
-                        ? Center(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(_error!),
-                                TextButton(
-                                  onPressed: _refresh,
-                                  child: const Text('Reintentar'),
-                                ),
-                              ],
-                            ),
-                          )
-                        : visible.isEmpty
-                        ? Center(
-                            child: Text(
-                              _notes.isEmpty
-                                  ? 'Aún no tienes notas.\nPulsa Nueva nota para comenzar.'
-                                  : 'No hay notas que coincidan.',
-                              textAlign: TextAlign.center,
-                            ),
-                          )
-                        : RefreshIndicator(
-                            onRefresh: _refresh,
-                            child: ListView.builder(
-                              padding: const EdgeInsets.only(bottom: 100),
-                              itemCount: visible.length,
-                              itemBuilder: (context, index) {
-                                final note = visible[index];
-                                return Card(
-                                  margin: const EdgeInsets.only(bottom: 12),
-                                  clipBehavior: Clip.antiAlias,
-                                  child: ListTile(
-                                    contentPadding: const EdgeInsets.all(16),
-                                    title: Text(
-                                      note.title,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w600,
-                                        fontSize: 20,
-                                      ),
-                                    ),
-                                    subtitle: Padding(
-                                      padding: const EdgeInsets.only(top: 8),
-                                      child: Text(
-                                        '${note.content}\n\n${note.createdTime.day}/${note.createdTime.month}/${note.createdTime.year}',
-                                        maxLines: 5,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                    trailing: Icon(
-                                      note.isFavorite
-                                          ? Icons.favorite
-                                          : Icons.chevron_right,
-                                      color: note.isFavorite
-                                          ? Colors.redAccent
-                                          : null,
-                                    ),
-                                    onTap: () => _edit(note),
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                  ),
-                ],
+              const SizedBox(height: 10),
+              const Text(
+                'TaskFlow Pro',
+                style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
               ),
-            ),
+              const SizedBox(height: 10),
+              const Text(
+                'Gestor de Tareas',
+                style: TextStyle(fontSize: 18, color: AppColors.text),
+              ),
+              const SizedBox(height: 200),
+              const SizedBox(
+                width: 26,
+                height: 26,
+                child: CircularProgressIndicator(strokeWidth: 3),
+              ),
+              const SizedBox(height: 14),
+              const Text(
+                'Preparando tus tareas…',
+                style: TextStyle(color: AppColors.muted),
+              ),
+            ],
           ),
         ),
-      ),
-    );
-  }
+      ],
+    ),
+  );
 }
