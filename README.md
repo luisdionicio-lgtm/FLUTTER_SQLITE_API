@@ -3,6 +3,21 @@
 Gestor de tareas Flutter para Android, con SQLite local y consumo de la API REST
 pública de JSONPlaceholder. Actualiza el proyecto original de Semana 13.
 
+## Cómo funciona cada pantalla
+
+| Pantalla | Acción y respuesta de la app |
+| --- | --- |
+| Inicio | Lee las tareas locales y muestra totales, progreso y próximos vencimientos. Los indicadores se actualizan después de guardar un cambio. |
+| Mis tareas | Lista los registros de SQLite. La búsqueda y los filtros muestran las coincidencias; completar una tarea actualiza su estado y las estadísticas. |
+| Nueva tarea y edición | Valida el título y guarda título, descripción, categoría, prioridad y fecha opcional. Al guardar, vuelve a consultar SQLite y muestra la información actualizada. |
+| Detalle | Muestra los datos guardados y permite editar, completar o eliminar. Eliminar pide confirmación y retira el registro de la base y la lista. |
+| Importar | Al pulsar Consultar API, ejecuta `GET https://jsonplaceholder.typicode.com/todos`. Con HTTP 200 convierte el JSON en tareas; guarda solo las seleccionadas y evita duplicados por `api_id`. Si no hay conexión, muestra un error y permite reintentar. |
+| Estadísticas | Calcula los totales, el progreso y la actividad a partir de las tareas locales. |
+
+El recorrido de datos es **pantalla → ApiService → respuesta JSON → Task.fromApi → selección → SQLite → actualización de la interfaz**. Las tareas creadas manualmente se guardan directamente en SQLite. El CRUD funciona sin internet; consultar tareas nuevas de la API requiere conexión. En Android la base es SQLite; en web los datos se guardan en el navegador y son independientes del celular.
+
+El código está en `lib/services/api_service.dart` (petición y errores), `lib/models/task.dart` (conversión JSON), `lib/database/database_helper.dart` (base y CRUD) y `lib/providers/task_provider.dart` (actualización del estado).
+
 ## Funciones
 
 - Inicio con saludo, fecha, totales, progreso y próximos vencimientos.
@@ -31,6 +46,30 @@ flutter doctor
 flutter pub get
 flutter devices
 ```
+
+## Instalación desde el repositorio
+
+Instalar Git, Flutter, Android SDK y Java 17. Después, descargar el proyecto y sus dependencias:
+
+```sh
+git clone https://github.com/luisdionicio-lgtm/FLUTTER_SQLITE_API.git
+cd FLUTTER_SQLITE_API
+flutter doctor
+flutter pub get
+flutter devices
+flutter run -d ID_DEL_ANDROID
+```
+
+Reemplazar `ID_DEL_ANDROID` por el identificador mostrado en `flutter devices`. El teléfono debe estar desbloqueado, conectado por USB y autorizado para depuración. La base se crea automáticamente al abrir la app; no requiere instalar un servidor ni configurar claves API.
+
+Para instalar un APK de demostración en el teléfono conectado:
+
+```sh
+flutter build apk --debug
+adb install -r build/app/outputs/flutter-apk/app-debug.apk
+```
+
+Abrir **TaskFlow Pro** desde el teléfono. `-r` actualiza la instalación existente conservando sus datos. Desinstalar la app borra su almacenamiento local.
 
 ## Ejecutar desde Visual Studio Code
 
