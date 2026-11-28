@@ -1,0 +1,17 @@
+{
+  "recorrido": {
+    "fecha": "2026-11-27T21:38:59.102222",
+    "api": "https://jsonplaceholder.typicode.com/todos",
+    "recibidas": 200,
+    "api_importada": 1,
+    "total_final": 5,
+    "duplicado_omitido": true,
+    "persistencia_verificada": true
+  },
+  "sin_internet": {
+    "api_error_verificado": true,
+    "crear_editar_completar_eliminar": true,
+    "registros_antes": 5,
+    "registros_despues": 5
+  }
+}

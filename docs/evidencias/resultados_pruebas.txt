@@ -1,0 +1,33 @@
+TASKFLOW PRO  |  EVIDENCIAS DE PRUEBAS
+Motorola Edge 50 Fusion · Android 16 · 27/11/2026
+Extractos de registros reales de ejecución.
+
+01_analyze.txt
+  No issues found! (ran in 1.9s)
+
+02_tests_locales.txt
+  00:01 +9: All tests passed!
+
+03_sqlite_api_motorola.txt
+  00:01 +1: All tests passed!
+
+04_interfaz_motorola.txt
+  00:25 +6: All tests passed!
+
+05_paso_a_paso_capturado.txt
+  TaskFlow API: GET https://jsonplaceholder.typicode.com/todos -> HTTP 200; 200 tareas recibidas.
+  00:54 +2: All tests passed!
+  All tests passed.
+
+06_crud_offline_motorola.txt
+  00:01 +1: All tests passed!
+
+07_capturas_offline_motorola.txt
+  00:09 +2: All tests passed!
+  All tests passed.
+
+API consumida: https://jsonplaceholder.typicode.com/todos
+SQLite: taskflow.db · tabla tasks
+Petición GET real: HTTP 200; 200 tareas recibidas.
+Sin conexión: CRUD aprobado y error API controlado.
+La red móvil se restauró al finalizar.
