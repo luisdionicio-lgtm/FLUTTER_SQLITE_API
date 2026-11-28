@@ -14,7 +14,7 @@ if shell('settings', 'get', 'global', 'mobile_data') != '1':
 try:
     shell('svc', 'wifi', 'disable')
     print('Pruebas reales en Motorola con datos móviles y Wi-Fi apagado.', flush=True)
-    result = subprocess.run(['flutter', 'test', 'integration_test/full_mobile_test.dart', '-d', device],
+    result = subprocess.run(['flutter', 'test', 'integration_test/full_mobile_test.dart', '-d', device, '--no-uninstall'],
         cwd=Path(__file__).resolve().parents[1])
 finally:
     if wifi in ('1', '2'):

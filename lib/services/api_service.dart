@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../models/task.dart';
@@ -30,9 +31,16 @@ class ApiService {
       }
       final data = jsonDecode(utf8.decode(response.bodyBytes));
       if (data is! List) throw const FormatException();
-      return data
+      final tasks = data
           .map((e) => Task.fromApi(Map<String, dynamic>.from(e as Map)))
           .toList();
+      if (kDebugMode) {
+        debugPrint(
+          'TaskFlow API: GET https://jsonplaceholder.typicode.com/todos '
+          '-> HTTP ${response.statusCode}; ${tasks.length} tareas recibidas.',
+        );
+      }
+      return tasks;
     } on TimeoutException {
       throw const ApiException(
         'La consulta tardó demasiado. Comprueba tu conexión y reintenta.',

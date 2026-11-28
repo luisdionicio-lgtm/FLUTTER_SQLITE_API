@@ -96,7 +96,7 @@ anterior y no se importa automáticamente como tareas.
 ```sh
 flutter analyze
 flutter test
-flutter test integration_test/taskflow_test.dart -d ID_DEL_ANDROID
+flutter test integration_test/taskflow_test.dart -d ID_DEL_ANDROID --no-uninstall
 ```
 
 - `test/`: CRUD con SQLite real mediante FFI, persistencia, restricciones, estadísticas,
@@ -166,3 +166,11 @@ No se guardan claves API ni credenciales en el código. No se usa Firebase ni un
 servidor propio. La base permanece en el dispositivo; las consultas a la API no
 transmiten tus tareas. Están excluidos de Git bases de datos, copias del teléfono,
 `.env`, claves de firma, `local.properties`, cachés y compilaciones.
+
+## Evidencias académicas
+
+El [documento Word con capturas completas](docs/evidencias/Evidencias_TaskFlow_Pro_Motorola.docx) y las capturas seleccionadas están en `docs/evidencias/`. El recorrido se ejecutó en el Motorola real con su conexión móvil. Los guiones `integration_test/evidence_test.dart` y `integration_test/offline_evidence_test.dart` generan capturas con `test_driver/evidence_driver.dart` mediante `flutter drive`. El recorrido académico escribe las tareas solicitadas en la base real, por lo que debe ejecutarse únicamente para esa demostración.
+
+Se utiliza `--no-uninstall` al ejecutar `flutter test` en Android para conservar la aplicación y sus datos al terminar. El visor SQLite sigue siendo una copia por USB, no una sincronización hacia la base del teléfono.
+
+En los recorridos con `flutter drive` se utiliza `--keep-app-running` para evitar desinstalar la app y perder sus datos al finalizar.
